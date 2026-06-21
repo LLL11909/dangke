@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>党课考试刷题系统</title>
+<style>
+/* ========================================
+   CSS Variables & Reset
+   ======================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #C41E3A;
+  --primary-light: #E8455F;
+  --primary-dark: #8B0000;
+  --gold: #D4A843;
+  --gold-light: #E8D5A3;
+  --bg: #FFF8F0;
+  --bg-card: #FFFFFF;
+  --text: #2C1810;
+  --text-secondary: #6B5B4F;
+  --border: #E8D5C4;
+  --success: #2D8B4E;
+  --success-light: #E8F5E9;
+  --warning: #D4872B;
+  --info: #3B6FB6;
+  --shadow: 0 2px 12px rgba(44,24,16,0.06);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ========================================
+   Header
+   ======================================== */
+.header {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, #D4383B 100%);
+  color: #fff;
+  padding: 16px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 20px rgba(139,0,0,0.25);
+}
+
+.header-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.header-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+}
+
+.header-title .icon { font-size: 1.5rem; }
+
+.header-stats {
+  display: flex;
+  gap: 8px;
+  font-size: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.header-stats span {
+  background: rgba(255,255,255,0.15);
+  padding: 5px 12px;
+  border-radius: 20px;
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+  font-weight: 500;
+}
+
+.header-stats strong { color: var(--gold-light); font-weight: 700; }
+
+/* ========================================
+   Main Container
+   ======================================== */
+.main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px 16px 60px;
+}
+
+/* ========================================
+   Controls Bar
+   ======================================== */
+.controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  background: var(--bg-card);
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.controls label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-weight: 600;
+  display: none;
+}
+
+.filter-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.filter-btn {
+  padding: 6px 13px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  transition: var(--transition);
+  white-space: nowrap;
+  font-family: inherit;
+  font-weight: 500;
+}
+
+.filter-btn:hover { border-color: var(--primary-light); color: var(--primary); }
+
+.filter-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  font-weight: 700;
+}
+
+.mode-toggle {
+  display: flex;
+  gap: 3px;
+  background: var(--bg);
+  border-radius: 20px;
+  padding: 3px;
+  border: 1.5px solid var(--border);
+  flex-shrink: 0;
+}
+
+.mode-btn {
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 18px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  transition: var(--transition);
+  font-family: inherit;
+  font-weight: 500;
+}
+
+.mode-btn.active {
+  background: var(--info);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(59,111,182,0.3);
+}
+
+.btn-shuffle {
+  padding: 6px 14px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  transition: var(--transition);
+  white-space: nowrap;
+  font-family: inherit;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.btn-shuffle:hover {
+  border-color: var(--warning);
+  color: var(--warning);
+  background: #FFF8F0;
+}
+
+.btn-shuffle:active {
+  transform: scale(0.95);
+  background: #FFF0E0;
+}
+
+/* ========================================
+   Progress Bar
+   ======================================== */
+.progress-wrap {
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 5px;
+  background: var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--primary-light));
+  border-radius: 10px;
+  transition: width 0.35s ease;
+}
+
+.progress-text {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+/* ========================================
+   Question Card
+   ======================================== */
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px 22px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  border-radius: 4px 0 0 4px;
+}
+
+.card.type-fillblank::before { background: var(--warning); }
+.card.type-single::before { background: var(--info); }
+.card.type-multi::before { background: #7B4FBF; }
+.card.type-truefalse::before { background: var(--success); }
+.card.type-qa::before { background: var(--primary); }
+
+.question-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.question-number {
+  font-size: 0.82rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.question-type-badge {
+  font-size: 0.7rem;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.badge-fillblank { background: #FFF3E0; color: #E65100; }
+.badge-single { background: #E3F2FD; color: #0D47A1; }
+.badge-multi { background: #F3E5F5; color: #4A148C; }
+.badge-truefalse { background: #E8F5E9; color: #1B5E20; }
+.badge-qa { background: #FFEBEE; color: #B71C1C; }
+
+.question-stem {
+  font-size: 1.02rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+  line-height: 1.75;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.question-stem .blank {
+  color: var(--primary);
+  border-bottom: 2px dashed var(--primary);
+  padding: 0 6px;
+  min-width: 40px;
+  display: inline-block;
+}
+
+/* ========================================
+   Options — Single & Multi
+   ======================================== */
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.option-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+}
+
+.option-item:hover { border-color: var(--info); background: #F5F8FC; }
+.option-item:active { transform: scale(0.985); }
+
+.option-item.selected {
+  border-color: var(--info);
+  background: #E3F2FD;
+}
+
+.option-item.correct {
+  border-color: var(--success);
+  background: var(--success-light);
+}
+
+.option-item.wrong {
+  border-color: var(--primary);
+  background: #FFEBEE;
+}
+
+.option-letter {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+
+.option-item.selected .option-letter {
+  background: var(--info);
+  color: #fff;
+  border-color: var(--info);
+}
+
+.option-item.correct .option-letter {
+  background: var(--success);
+  color: #fff;
+  border-color: var(--success);
+}
+
+.option-item.wrong .option-letter {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.option-text {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.option-icon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.1rem;
+  display: none;
+}
+
+.option-item.correct .option-icon.correct-icon,
+.option-item.wrong .option-icon.wrong-icon {
+  display: block;
+}
+
+/* ========================================
+   Multi-select hint
+   ======================================== */
+.multi-hint {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  font-style: italic;
+}
+
+/* ========================================
+   True/False
+   ======================================== */
+.tf-group {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.tf-btn {
+  flex: 1;
+  padding: 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: var(--transition);
+  text-align: center;
+  font-family: inherit;
+}
+
+.tf-btn:hover { border-color: var(--info); background: #F5F8FC; }
+.tf-btn:active { transform: scale(0.97); }
+
+.tf-btn.selected { border-color: var(--info); background: #E3F2FD; }
+.tf-btn.correct { border-color: var(--success); background: #E8F5E9; }
+.tf-btn.wrong { border-color: var(--primary); background: #FFEBEE; }
+
+.tf-btn .tf-icon {
+  margin-left: 6px;
+  font-size: 1rem;
+}
+
+/* ========================================
+   Feedback toast (auto-judge result)
+   ======================================== */
+.feedback-toast {
+  text-align: center;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  animation: popIn 0.35s ease;
+  display: none;
+}
+
+.feedback-toast.show { display: block; }
+
+.feedback-toast.correct {
+  background: var(--success-light);
+  color: #1B5E20;
+  border: 1.5px solid var(--success);
+}
+
+.feedback-toast.wrong {
+  background: #FFEBEE;
+  color: #B71C1C;
+  border: 1.5px solid var(--primary);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.9) translateY(-6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ========================================
+   Answer Section
+   ======================================== */
+.answer-section {
+  margin-top: 14px;
+  padding: 16px;
+  background: #FFF9E6;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold-light);
+  display: none;
+}
+
+.answer-section.visible {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.answer-label {
+  font-size: 0.75rem;
+  color: var(--warning);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.answer-text {
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+/* ========================================
+   Action Buttons
+   ======================================== */
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.btn {
+  padding: 9px 20px;
+  border-radius: 25px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:active { transform: scale(0.96); }
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(196,30,58,0.3);
+}
+
+.btn-primary:hover { background: var(--primary-light); }
+
+.btn-outline {
+  background: #fff;
+  color: var(--primary);
+  border: 1.5px solid var(--primary);
+}
+
+.btn-outline:hover { background: #FFF0F2; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1.5px solid var(--border);
+}
+
+.btn-ghost:hover { background: var(--bg); color: var(--text); }
+
+.btn-info {
+  background: var(--info);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(59,111,182,0.3);
+}
+
+.btn-info:hover { opacity: 0.9; }
+
+.btn-success {
+  background: var(--success);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(45,139,78,0.3);
+}
+
+.btn-success:hover { opacity: 0.9; }
+
+/* ========================================
+   Navigation — 驾考风格
+   ======================================== */
+.nav-row {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.nav-pill {
+  flex: 1;
+  max-width: 200px;
+  padding: 12px 20px;
+  border-radius: 25px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text);
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: var(--shadow);
+}
+
+.nav-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: #FFF0F2;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(196,30,58,0.12);
+}
+
+.nav-pill:active {
+  transform: scale(0.96);
+  background: #FFE4E8;
+}
+
+.nav-pill:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none;
+}
+
+.nav-arrow {
+  font-size: 0.85rem;
+}
+
+.nav-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 50px;
+}
+
+.nav-current {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.nav-mini {
+  display: flex;
+  gap: 6px;
+}
+
+.nav-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer;
+  font-size: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  color: var(--text-secondary);
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-dot:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* ========================================
+   Empty State
+   ======================================== */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+}
+
+.empty-state .icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.5; }
+
+/* ========================================
+   Keyboard Hint
+   ======================================== */
+.keyboard-hint {
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  margin-top: 14px;
+  opacity: 0.6;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.keyboard-hint kbd {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+/* ========================================
+   Checkbox style for multi-select
+   ======================================== */
+.multi-check {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  transition: var(--transition);
+  margin-top: 2px;
+}
+
+.option-item.selected .multi-check {
+  background: var(--info);
+  border-color: var(--info);
+  color: #fff;
+}
+
+.option-item.correct .multi-check {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+
+.option-item.wrong .multi-check {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+/* ========================================
+   Responsive — Tablet (600-900px)
+   ======================================== */
+@media (min-width: 601px) and (max-width: 900px) {
+  .main { padding: 16px 20px 60px; }
+  .card { padding: 24px 20px; }
+  .question-stem { font-size: 1rem; }
+}
+
+/* ========================================
+   Responsive — Mobile (<=600px)
+   ======================================== */
+@media (max-width: 600px) {
+  .header { padding: 12px 14px; }
+  .header-title { font-size: 1.05rem; gap: 4px; }
+  .header-title .icon { font-size: 1.2rem; }
+  .header-stats { gap: 4px; font-size: 0.72rem; }
+  .header-stats span { padding: 3px 8px; }
+
+  .controls { padding: 10px 10px; gap: 6px; }
+  .filter-btn { padding: 5px 10px; font-size: 0.72rem; }
+  .mode-btn { padding: 5px 10px; font-size: 0.72rem; }
+  .btn-shuffle { padding: 5px 10px; font-size: 0.72rem; }
+
+  .progress-wrap { margin-bottom: 10px; }
+
+  .card { padding: 18px 14px; border-radius: 12px; }
+  .card::before { width: 3px; }
+  .question-meta { gap: 6px; margin-bottom: 10px; }
+  .question-number { font-size: 0.75rem; }
+  .question-type-badge { font-size: 0.65rem; padding: 2px 8px; }
+  .question-stem { font-size: 0.92rem; margin-bottom: 12px; line-height: 1.65; }
+
+  .options-list { gap: 6px; }
+  .option-item { padding: 10px 12px; gap: 8px; border-radius: 6px; }
+  .option-letter { width: 25px; height: 25px; min-width: 25px; font-size: 0.78rem; }
+  .option-text { font-size: 0.85rem; }
+  .multi-check { width: 18px; height: 18px; min-width: 18px; }
+
+  .tf-group { gap: 10px; }
+  .tf-btn { padding: 12px; font-size: 0.92rem; border-radius: 8px; }
+
+  .feedback-toast { font-size: 0.85rem; padding: 10px 14px; }
+  .answer-section { padding: 12px; }
+  .answer-text { font-size: 0.85rem; }
+
+  .actions { gap: 6px; margin-top: 10px; }
+  .btn { padding: 8px 15px; font-size: 0.82rem; border-radius: 22px; }
+
+  .nav-row { gap: 8px; margin-top: 14px; }
+  .nav-pill { padding: 10px 16px; font-size: 0.82rem; max-width: 160px; }
+  .nav-current { font-size: 0.78rem; }
+  .nav-dot { width: 22px; height: 22px; font-size: 0.6rem; }
+
+  .keyboard-hint { display: none; } /* Hide keyboard hints on mobile */
+}
+
+/* Small phone (<=400px) */
+@media (max-width: 400px) {
+  .header { padding: 10px 10px; }
+  .header-title { font-size: 0.95rem; }
+  .header-stats { font-size: 0.68rem; gap: 3px; }
+  .header-stats span { padding: 3px 6px; }
+
+  .controls { padding: 8px 8px; }
+  .filter-group { gap: 4px; }
+  .filter-btn { padding: 4px 8px; font-size: 0.68rem; }
+  .mode-btn { padding: 4px 8px; font-size: 0.68rem; }
+  .btn-shuffle { padding: 4px 8px; font-size: 0.68rem; }
+
+  .card { padding: 14px 10px; }
+  .question-stem { font-size: 0.88rem; }
+  .option-item { padding: 8px 10px; }
+  .option-text { font-size: 0.8rem; }
+  .btn { padding: 7px 12px; font-size: 0.78rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <div class="header-title">
+      <span class="icon">📖</span> 党课考试刷题
+    </div>
+    <div class="header-stats">
+      <span>总题数 <strong id="totalCount">0</strong></span>
+      <span>正确 <strong id="correctCount">0</strong></span>
+      <span>正确率 <strong id="accuracyRate">--</strong></span>
+    </div>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="main">
+
+  <!-- Filter & Mode Controls -->
+  <div class="controls">
+    <div class="filter-group" id="filterGroup">
+      <button class="filter-btn active" data-type="all">全部</button>
+      <button class="filter-btn" data-type="single">单选题</button>
+      <button class="filter-btn" data-type="multi">多选题</button>
+      <button class="filter-btn" data-type="fillblank">填空题</button>
+      <button class="filter-btn" data-type="truefalse">判断题</button>
+      <button class="filter-btn" data-type="qa">简答题</button>
+    </div>
+    <div class="mode-toggle">
+      <button class="mode-btn active" data-mode="sequential">📋 顺序</button>
+      <button class="mode-btn" data-mode="random">🎲 随机</button>
+    </div>
+    <button class="btn-shuffle" id="btnShuffle" title="重新打乱当前题型的所有题目">🔀 换一批</button>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-wrap">
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <span class="progress-text" id="progressText">0 / 0</span>
+  </div>
+
+  <!-- Question Card -->
+  <div id="questionCard">
+    <div class="empty-state">
+      <div class="icon">📚</div>
+      <p>加载题目中...</p>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav-row">
+    <button class="nav-pill" id="btnPrev" title="上一题 (←)">
+      <span class="nav-arrow">◀</span> 上一题
+    </button>
+    <div class="nav-center">
+      <span class="nav-current" id="navCurrent">0/0</span>
+      <div class="nav-mini">
+        <button class="nav-dot" id="btnFirst" title="第一题 (Home)">⏮</button>
+        <button class="nav-dot" id="btnLast" title="最后一题 (End)">⏭</button>
+      </div>
+    </div>
+    <button class="nav-pill" id="btnNext" title="下一题 (→)">
+      下一题 <span class="nav-arrow">▶</span>
+    </button>
+  </div>
+
+  <div class="keyboard-hint">
+    <span><kbd>←</kbd><kbd>→</kbd> 切换</span>
+    <span><kbd>Space</kbd> 显示答案</span>
+    <span><kbd>1</kbd>-<kbd>9</kbd> 选项</span>
+    <span><kbd>R</kbd> 随机</span>
+  </div>
+</main>
+
+<!-- Load full 282 questions from external data file -->
+<script src="questions.js"></script>
+<script>
+// ============================================================
+// Quiz App Logic
+let filteredQuestions = [];
+let currentIndex = 0;
+let mode = 'sequential';
+let activeType = 'all';
+let userAnswers = {}; // { qid: userChoice }
+let showAnswerState = {}; // { qid: true/false } — for Q&A/fill-blank only
+
+const TYPE_LABELS = { all:'全部', single:'单选题', multi:'多选题', fillblank:'填空题', truefalse:'判断题', qa:'简答题' };
+const TYPE_BADGES = { single:'badge-single', multi:'badge-multi', fillblank:'badge-fillblank', truefalse:'badge-truefalse', qa:'badge-qa' };
+const TYPE_CARD_CLASSES = { single:'type-single', multi:'type-multi', fillblank:'type-fillblank', truefalse:'type-truefalse', qa:'type-qa' };
+
+const $questionCard = document.getElementById('questionCard');
+const $progressFill = document.getElementById('progressFill');
+const $progressText = document.getElementById('progressText');
+const $navCurrent = document.getElementById('navCurrent');
+const $totalCount = document.getElementById('totalCount');
+const $correctCount = document.getElementById('correctCount');
+const $accuracyRate = document.getElementById('accuracyRate');
+
+// --- Init ---
+function init() {
+  applyFilter();
+  updateStats();
+  bindEvents();
+}
+
+function applyFilter() {
+  filteredQuestions = activeType === 'all' ? [...QUESTIONS] : QUESTIONS.filter(q => q.type === activeType);
+  currentIndex = 0;
+  if (mode === 'random' && filteredQuestions.length > 1) shuffle(filteredQuestions);
+  render();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+// --- Stats ---
+function updateStats() {
+  $totalCount.textContent = QUESTIONS.length;
+  let correct = 0, answered = 0;
+  for (const q of QUESTIONS) {
+    const ua = userAnswers[q.id];
+    if (ua !== undefined && ua !== null && ua !== '') {
+      answered++;
+      if (isAnswerCorrect(q, ua)) correct++;
+    }
+  }
+  $correctCount.textContent = correct;
+  $accuracyRate.textContent = answered > 0 ? Math.round(correct / answered * 100) + '%' : '--';
+}
+
+function isAnswerCorrect(question, userChoice) {
+  const type = question.type;
+  const answer = question.answer;
+  if (!answer) return null;
+
+  if (type === 'single' || type === 'truefalse') {
+    let uc = String(userChoice).trim();
+    let ca = String(answer).trim();
+    // Normalize T/F values: 对=正确, 错=错误
+    const normalize = (s) => { if (s === '对') return '正确'; if (s === '错') return '错误'; return s; };
+    return normalize(uc) === normalize(ca);
+  }
+  if (type === 'multi') {
+    const userSet = new Set(String(userChoice).toUpperCase().split('').filter(c => c >= 'A' && c <= 'Z'));
+    const correctSet = new Set(String(answer).toUpperCase().split('').filter(c => c >= 'A' && c <= 'Z'));
+    if (correctSet.size === 0) return null;
+    return userSet.size === correctSet.size && [...userSet].every(c => correctSet.has(c));
+  }
+  return null;
+}
+
+// --- Render Card ---
+function render() {
+  if (filteredQuestions.length === 0) {
+    $questionCard.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>该题型暂无题目</p></div>';
+    $progressFill.style.width = '0%'; $progressText.textContent = '0 / 0'; $navCurrent.textContent = '0/0';
+    return;
+  }
+  const q = filteredQuestions[currentIndex];
+  if (!q) return;
+
+  $progressFill.style.width = ((currentIndex + 1) / filteredQuestions.length * 100) + '%';
+  $progressText.textContent = `${currentIndex + 1} / ${filteredQuestions.length}`;
+  $navCurrent.textContent = `${currentIndex + 1}/${filteredQuestions.length}`;
+
+  const cardClass = TYPE_CARD_CLASSES[q.type] || '';
+  const badgeClass = TYPE_BADGES[q.type] || '';
+  const ua = userAnswers[q.id];
+  const sa = showAnswerState[q.id];
+  const hasAnswered = ua !== undefined && ua !== null && ua !== '';
+
+  let html = `<div class="card ${cardClass}">`;
+
+  // Meta
+  html += '<div class="question-meta">';
+  html += `<span class="question-number">#${q.index !== undefined ? q.index + 1 : currentIndex + 1}</span>`;
+  html += `<span class="question-type-badge ${badgeClass}">${TYPE_LABELS[q.type]}</span>`;
+  html += '</div>';
+
+  // Stem
+  let stem = q.question.replace(/_{2,}/g, '<span class="blank">______</span>');
+  html += `<div class="question-stem">${stem}</div>`;
+
+  // Auto-check feedback toast
+  // For single/truefalse: show immediately on click
+  // For multi: only show after clicking "提交答案" (showAnswerState = true)
+  const multiSubmitted = q.type === 'multi' && sa;
+  const shouldShowFeedback = (q.type === 'single' || q.type === 'truefalse') && hasAnswered || multiSubmitted;
+  if (shouldShowFeedback) {
+    if (q.answer) {
+      const correct = isAnswerCorrect(q, ua);
+      html += `<div class="feedback-toast show ${correct ? 'correct' : 'wrong'}">${correct ? '✅ 回答正确！' : '❌ 回答错误'}</div>`;
+    } else {
+      html += '<div class="feedback-toast show" style="background:#F5F5F5;color:#888;border-color:#ddd;">📝 已选择，本题暂无标准答案供自动判断</div>';
+    }
+  }
+
+  // Render options by type
+  if (q.type === 'single' && q.options && q.options.length > 0) {
+    html += renderOptions(q, ua, hasAnswered, 'single', false);
+  } else if (q.type === 'multi' && q.options && q.options.length > 0) {
+    html += '<div class="multi-hint">🔲 点击选项选择（可多选），选完后点击「提交答案」判断正误</div>';
+    html += renderOptions(q, ua, hasAnswered, 'multi', sa);
+  } else if (q.type === 'truefalse') {
+    html += renderTF(q, ua, hasAnswered);
+  } else if (q.type === 'fillblank') {
+    html += '<div class="answer-section visible" style="background:#f5f0e8;border-color:#ddd6c8;"><div class="answer-label">✏️ 自测填空 — 在脑海中填写或口述，然后查看答案</div></div>';
+  } else if (q.type === 'qa') {
+    html += '<p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:8px;">💡 先在脑海中思考答案，然后点击"显示答案"查看参考答案</p>';
+  }
+
+  // Answer section
+  if (q.answer) {
+    // Single/truefalse: show answer on click. Multi: show only after submit (sa=true)
+    const visible = (q.type === 'single' || q.type === 'truefalse') ? hasAnswered : (q.type === 'multi' ? sa : sa);
+    // For single/multi choice, show the option text(s) not just the letter
+    let answerDisplay = q.answer;
+    if ((q.type === 'single' || q.type === 'multi') && q.options && q.options.length > 0) {
+      const letters = String(q.answer).toUpperCase().split('').filter(c => c >= 'A' && c <= 'Z');
+      answerDisplay = letters.map(l => {
+        const idx = l.charCodeAt(0) - 65;
+        if (idx >= 0 && idx < q.options.length) {
+          const optText = q.options[idx].replace(/^[A-Za-z][、.)]\s*/, '').trim();
+          return `<strong>${l}</strong>. ${optText}`;
+        }
+        return l;
+      }).join('<br>');
+    }
+    html += `<div class="answer-section${visible ? ' visible' : ''}" id="answerBox">`;
+    html += '<div class="answer-label">📝 参考答案</div>';
+    html += `<div class="answer-text">${answerDisplay}</div>`;
+    html += '</div>';
+  } else if ((q.type === 'single' || q.type === 'multi' || q.type === 'truefalse') && hasAnswered) {
+    html += '<div class="answer-section visible" style="background:#fafafa;border-color:#e0e0e0;">';
+    html += '<div class="answer-label" style="color:#999;">📝 提示</div>';
+    html += '<div class="answer-text" style="color:#999;">本题暂未收录标准答案，请自行判断或查阅资料确认。</div>';
+    html += '</div>';
+  }
+
+  // Action buttons
+  html += '<div class="actions">';
+  if (q.type === 'fillblank' || q.type === 'qa') {
+    if (q.answer) {
+      html += `<button class="btn btn-info" id="btnShowAnswer">${sa ? '🔒 隐藏答案' : '🔍 显示答案'}</button>`;
+    }
+    html += '<button class="btn btn-success" id="btnMarkCorrect">✅ 我会了</button>';
+    html += '<button class="btn btn-ghost" id="btnMarkWrong">🔄 还需复习</button>';
+  }
+  // Multi: "提交答案" button when has selection but not yet submitted
+  if (q.type === 'multi' && hasAnswered && !sa) {
+    html += '<button class="btn btn-primary" id="btnSubmitMulti">✅ 提交答案</button>';
+  }
+  // Retry for single/truefalse after answering, and multi after submit
+  if ((q.type === 'single' || q.type === 'truefalse') && hasAnswered) {
+    html += '<button class="btn btn-ghost" id="btnRetry">🔄 重做本题</button>';
+  }
+  if (q.type === 'multi' && sa) {
+    html += '<button class="btn btn-ghost" id="btnRetry">🔄 重做本题</button>';
+  }
+  html += '<button class="btn btn-ghost" id="btnReset">🗑 清除记录</button>';
+  html += '</div>';
+
+  html += '</div>';
+  $questionCard.innerHTML = html;
+  bindCardActions(q);
+}
+
+function renderOptions(q, ua, hasAnswered, modeType, submitted) {
+  let html = '<div class="options-list">';
+  const correctAns = q.answer ? String(q.answer).trim().replace(/^[A-Za-z][.、)]\s*/, '') : '';
+
+  q.options.forEach((opt, i) => {
+    const letter = String.fromCharCode(65 + i);
+    let optText = opt.trim().replace(/^[A-Za-z][.、)]\s*/, '').replace(/\s*[（(][Pp]\d+[）)]\s*/g, '');
+
+    let stateClass = '';
+    // For multi: only show correct/wrong after submit (submitted=true)
+    const showResult = modeType === 'multi' ? submitted : hasAnswered;
+    if (showResult && q.answer) {
+      if (modeType === 'single') {
+        if (ua === letter) stateClass = (ua === correctAns) ? 'correct' : 'wrong';
+        else if (letter === correctAns) stateClass = 'correct';
+      } else {
+        // multi: show correct/wrong only after submit
+        const selected = ua ? String(ua).toUpperCase().split('') : [];
+        const correctSet = new Set(String(q.answer).toUpperCase().split('').filter(c => c >= 'A' && c <= 'Z'));
+        if (correctSet.has(letter)) stateClass = 'correct';
+        else if (selected.includes(letter) && !correctSet.has(letter)) stateClass = 'wrong';
+      }
+    } else if (ua && ua !== '') {
+      if (modeType === 'single' && ua === letter) stateClass = 'selected';
+      else if (modeType === 'multi' && String(ua).toUpperCase().split('').includes(letter)) stateClass = 'selected';
+    }
+
+    html += `<div class="option-item ${stateClass}" data-letter="${letter}">`;
+    if (modeType === 'multi') {
+      html += `<span class="multi-check">${String(ua||'').toUpperCase().split('').includes(letter) ? '✓' : ''}</span>`;
+    } else {
+      html += `<span class="option-letter">${letter}</span>`;
+    }
+    html += `<span class="option-text">${optText}</span>`;
+    if (stateClass === 'correct') html += '<span class="option-icon correct-icon">✓</span>';
+    if (stateClass === 'wrong') html += '<span class="option-icon wrong-icon">✗</span>';
+    html += '</div>';
+  });
+
+  html += '</div>';
+  return html;
+}
+
+function renderTF(q, ua, hasAnswered) {
+  const correctAns = q.answer ? q.answer.trim() : '';
+  // Normalize function for T/F comparison
+  const norm = (s) => { if (s === '对') return '正确'; if (s === '错') return '错误'; return s; };
+  let html = '<div class="tf-group">';
+  ['对', '错'].forEach(val => {
+    let stateClass = '';
+    if (ua === val && !hasAnswered) stateClass = 'selected';
+    if (hasAnswered && q.answer) {
+      if (norm(val) === norm(correctAns)) stateClass = 'correct';
+      else if (ua === val && norm(val) !== norm(correctAns)) stateClass = 'wrong';
+    }
+    html += `<button class="tf-btn ${stateClass}" data-value="${val}">${val === '对' ? '✓ 正确' : '✗ 错误'}${stateClass === 'correct' ? '<span class="tf-icon">✓</span>' : ''}${stateClass === 'wrong' ? '<span class="tf-icon">✗</span>' : ''}</button>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+// --- Card event bindings ---
+function bindCardActions(q) {
+  // Single / Multi option clicks → AUTO JUDGE
+  $questionCard.querySelectorAll('.option-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const letter = item.dataset.letter;
+      if (q.type === 'single') {
+        // Auto-judge on single click
+        userAnswers[q.id] = letter;
+        showAnswerState[q.id] = true;
+        render();
+        updateStats();
+      } else if (q.type === 'multi') {
+        // Multi: just toggle selection, wait for "提交答案"
+        if (showAnswerState[q.id]) return; // Already submitted
+        let selected = userAnswers[q.id] ? String(userAnswers[q.id]).toUpperCase().split('') : [];
+        if (selected.includes(letter)) {
+          selected = selected.filter(l => l !== letter);
+        } else {
+          selected.push(letter);
+        }
+        selected.sort();
+        userAnswers[q.id] = selected.join('');
+        render();
+      }
+    });
+  });
+
+  // True/False clicks → AUTO JUDGE
+  $questionCard.querySelectorAll('.tf-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (userAnswers[q.id] && userAnswers[q.id] !== '') return; // Already answered, use retry
+      userAnswers[q.id] = btn.dataset.value;
+      showAnswerState[q.id] = true;
+      render();
+      updateStats();
+    });
+  });
+
+  // Show/Hide answer (Q&A and fill-blank only)
+  const btnShow = document.getElementById('btnShowAnswer');
+  if (btnShow) {
+    btnShow.addEventListener('click', () => {
+      showAnswerState[q.id] = !showAnswerState[q.id];
+      render();
+    });
+  }
+
+  // Mark correct (Q&A and fill-blank)
+  const btnMarkCorrect = document.getElementById('btnMarkCorrect');
+  if (btnMarkCorrect) {
+    btnMarkCorrect.addEventListener('click', () => {
+      userAnswers[q.id] = 'correct';
+      showAnswerState[q.id] = false;
+      updateStats();
+      render();
+    });
+  }
+
+  // Mark wrong
+  const btnMarkWrong = document.getElementById('btnMarkWrong');
+  if (btnMarkWrong) {
+    btnMarkWrong.addEventListener('click', () => {
+      userAnswers[q.id] = '';
+      showAnswerState[q.id] = false;
+      updateStats();
+      render();
+    });
+  }
+
+  // Multi-select submit button
+  const btnSubmitMulti = document.getElementById('btnSubmitMulti');
+  if (btnSubmitMulti) {
+    btnSubmitMulti.addEventListener('click', () => {
+      showAnswerState[q.id] = true;
+      render();
+      updateStats();
+    });
+  }
+
+  // Retry (choice/tf questions after answering)
+  const btnRetry = document.getElementById('btnRetry');
+  if (btnRetry) {
+    btnRetry.addEventListener('click', () => {
+      delete userAnswers[q.id];
+      delete showAnswerState[q.id];
+      render();
+      updateStats();
+    });
+  }
+
+  // Reset
+  const btnReset = document.getElementById('btnReset');
+  if (btnReset) {
+    btnReset.addEventListener('click', () => {
+      delete userAnswers[q.id];
+      delete showAnswerState[q.id];
+      render();
+      updateStats();
+    });
+  }
+}
+
+// --- Navigation ---
+function goTo(idx) {
+  if (filteredQuestions.length === 0) return;
+  currentIndex = Math.max(0, Math.min(idx, filteredQuestions.length - 1));
+  render();
+}
+
+function goNext() {
+  if (filteredQuestions.length === 0) return;
+  currentIndex = currentIndex < filteredQuestions.length - 1 ? currentIndex + 1 : 0;
+  render();
+}
+
+function goPrev() {
+  if (filteredQuestions.length === 0) return;
+  currentIndex = currentIndex > 0 ? currentIndex - 1 : filteredQuestions.length - 1;
+  render();
+}
+
+// --- Global Events ---
+function bindEvents() {
+  document.getElementById('filterGroup').addEventListener('click', e => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    activeType = btn.dataset.type;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilter();
+    updateStats();
+  });
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      mode = btn.dataset.mode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (mode === 'random' && filteredQuestions.length > 1) {
+        shuffle(filteredQuestions);
+        currentIndex = 0;
+      }
+      render();
+    });
+  });
+
+  document.getElementById('btnPrev').addEventListener('click', goPrev);
+  document.getElementById('btnNext').addEventListener('click', goNext);
+  document.getElementById('btnFirst').addEventListener('click', () => goTo(0));
+  document.getElementById('btnLast').addEventListener('click', () => goTo(filteredQuestions.length - 1));
+
+  // Shuffle button — reshuffle current filtered questions and reset their state
+  document.getElementById('btnShuffle').addEventListener('click', () => {
+    if (filteredQuestions.length > 1) {
+      // Clear answer state for current filtered questions
+      for (const q of filteredQuestions) {
+        delete userAnswers[q.id];
+        delete showAnswerState[q.id];
+      }
+      shuffle(filteredQuestions);
+      currentIndex = 0;
+      updateStats();
+      render();
+    }
+  });
+
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    switch(e.key) {
+      case 'ArrowLeft': e.preventDefault(); goPrev(); break;
+      case 'ArrowRight': e.preventDefault(); goNext(); break;
+      case ' ': e.preventDefault(); toggleAnswer(); break;
+      case 'r': case 'R':
+        if (!e.ctrlKey && !e.metaKey) {
+          e.preventDefault();
+          if (filteredQuestions.length > 1) { shuffle(filteredQuestions); currentIndex = 0; render(); }
+        }
+        break;
+      case '1': case '2': case '3': case '4': case '5':
+      case '6': case '7': case '8': case '9':
+        e.preventDefault();
+        autoSelectOption(parseInt(e.key));
+        break;
+    }
+  });
+
+  // Touch swipe
+  let touchX = 0, touchY = 0;
+  $questionCard.addEventListener('touchstart', e => {
+    touchX = e.touches[0].clientX;
+    touchY = e.touches[0].clientY;
+  }, {passive: true});
+  $questionCard.addEventListener('touchend', e => {
+    const dx = touchX - e.changedTouches[0].clientX;
+    const dy = touchY - e.changedTouches[0].clientY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+      if (dx > 0) goNext();
+      else goPrev();
+    }
+  });
+}
+
+function toggleAnswer() {
+  if (filteredQuestions.length === 0) return;
+  const q = filteredQuestions[currentIndex];
+  // For Q&A and fill-blank
+  if (q.type === 'qa' || q.type === 'fillblank') {
+    showAnswerState[q.id] = !showAnswerState[q.id];
+    render();
+  }
+}
+
+function autoSelectOption(num) {
+  if (filteredQuestions.length === 0) return;
+  const q = filteredQuestions[currentIndex];
+  if (q.type !== 'single' && q.type !== 'multi') return;
+  if (q.type === 'single' && userAnswers[q.id] && userAnswers[q.id] !== '') return;
+
+  const letter = String.fromCharCode(64 + num);
+  const optionsCount = (q.options || []).length;
+  if (num > optionsCount) return;
+
+  if (q.type === 'single') {
+    userAnswers[q.id] = letter;
+    showAnswerState[q.id] = true;
+    render();
+    updateStats();
+  } else {
+    // Multi: just toggle, don't submit
+    if (showAnswerState[q.id]) return;
+    let selected = userAnswers[q.id] ? String(userAnswers[q.id]).toUpperCase().split('') : [];
+    if (selected.includes(letter)) selected = selected.filter(l => l !== letter);
+    else selected.push(letter);
+    selected.sort();
+    userAnswers[q.id] = selected.join('');
+    render();
+  }
+}
+
+// --- Persistence ---
+function saveProgress() {
+  try {
+    localStorage.setItem('dangke_quiz_v2', JSON.stringify({ userAnswers, showAnswer: showAnswerState, mode, activeType, currentIndex }));
+  } catch(e) {}
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem('dangke_quiz_v2');
+    if (raw) {
+      const d = JSON.parse(raw);
+      userAnswers = d.userAnswers || {};
+      showAnswerState = d.showAnswer || {};
+      mode = d.mode || 'sequential';
+      activeType = d.activeType || 'all';
+      currentIndex = d.currentIndex || 0;
+    }
+  } catch(e) {}
+}
+
+setInterval(saveProgress, 2000);
+window.addEventListener('beforeunload', saveProgress);
+
+// --- Start ---
+loadProgress();
+init();
+document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.type === activeType));
+document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+console.log('✅ 党课考试刷题系统就绪 — 282题 | 选择/判断自动判分');
+</script>
+
+</body>
+</html>
